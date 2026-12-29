@@ -1385,19 +1385,37 @@ function canAnswer() {
   return !online || isCur(myId);
 }
 
-async function dispatch(fn, args) {
-  const next = fn(G, ...args);
-  if (next === G) return;
-  G = next;
-  render();
-  if (ref) {
-    try { await ref.set(G); }
-    catch (e) {
-      G = SNAP ? clone(SNAP) : newGame();
-      $('err').textContent = 'Холболтын алдаа. Дахин оролдоно уу.';
-      render();
-    }
+// ---------- Firebase-ийн өгөгдлийг баталгаажуулах ----------
+function normalize(v) {
+  if (!v) return newGame();
+  const s = Object.assign(newGame(), v);
+  // RTDB хоосон массивыг хадгалдаггүй тул players байхгүй байж болно
+  s.players = Array.isArray(v.players)
+    ? v.players
+    : (v.players ? Object.values(v.players) : []);
+  return s;
+}
+
+// ---------- Үйлдэл: online бол transaction, офлайн бол шууд ----------
+function dispatch(fn, args) {
+  if (!ref) {                       // офлайн (нэг компьютер) горим
+    const next = fn(G, ...args);
+    if (next !== G) { G = next; render(); }
+    return;
   }
+  // Серверийн ОДООГИЙН төлөв дээр тооцоолно. Зөрчил гарвал Firebase автоматаар дахин оролдоно.
+  ref.transaction(cur => {
+    const base = normalize(cur);
+    const next = fn(base, ...args);
+    return next === base ? undefined : next; // undefined = бичихгүй
+  }, err => {
+    if (err) {
+      console.error(err);
+      $('err').textContent = 'Бичихэд алдаа гарлаа. Дахин оролдоно уу.';
+    } else {
+      $('err').textContent = '';
+    }
+  });
 }
 
 // ---------- Үйлдлүүд ----------
@@ -1552,22 +1570,33 @@ function init() {
   }
 
   // Тоглогчийн ID, онлайн холболт
-  myId = makeId();
+    myId = makeId();
   const db = initFirebase();
   if (db) {
     online = true;
     ref = db.ref('rooms/' + code);
+
+    // Холболтын төлөв (автоматаар шинэчлэгдэнэ)
+    db.ref('.info/connected').on('value', s => {
+      $('conn').textContent = s.val() ? '● Онлайн' : '○ Холбогдож байна…';
+    });
+
     ref.on('value', snap => {
-      const v = snap.val();
-      SNAP = v ? v : newGame();
+      SNAP = normalize(snap.val());
       G = clone(SNAP);
       render();
-    }, () => { $('err').textContent = 'Холболт тасарлаа'; });
+    }, err => {
+      console.error(err);
+      const msg = String(err?.message ?? err);
+      $('err').textContent = /permission_denied/i.test(msg)
+        ? 'Хандах эрхгүй: Firebase Rules-ээ шалгаад хуудсаа дахин ачаална уу'
+        : 'Өгөгдөл авахад алдаа гарлаа: ' + msg;
+    });
+  } else {
+    $('err').textContent = 'Онлайн холболт ачаалагдсангүй. Нэг компьютер дээр ээлжээр тоглоно.';
   }
 
   render();
-}
-
 init();
 </script>
 <script>
