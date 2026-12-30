@@ -75,18 +75,6 @@ aside{background:#1a1328ee;border:1px solid #6b5a86;border-radius:14px;padding:1
 @media (max-width:480px){.dn-card{padding:30px 16px 16px}}
 </style>
 </head>
-  <script type="module">
-    const firebaseConfig = {
-  apiKey: "AIzaSyAiPuZqj4snOW4lpMnDbhqQGmGoY2gAF-0",
-  authDomain: "game-21e01.firebaseapp.com",
-  databaseURL: "https://game-21e01-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "game-21e01",
-  storageBucket: "game-21e01.firebasestorage.app",
-  messagingSenderId: "458869632987",
-  appId: "1:458869632987:web:1fbd9abc90e097f3de81fe",
-  measurementId: "G-2XXCEM2CYL"
-};
-  </script>
 <body>
 <header><h1>Сүнсний зам</h1></header>
 
@@ -896,13 +884,12 @@ const ART = (() => {
   };
 
   // Дүрсийг бие даасан canvas дээр зурах (лобби дээр харагдуулахад)
-  function avatarCanvas(type, size) {
+    function avatarCanvas(type, size) {
     const cv = document.createElement('canvas');
     cv.width = size; cv.height = size;
     const c = cv.getContext('2d');
-    c.translate(size / 2, size * 0.72);
-    const s = size / 60;
-    DRAW[type](c, 0, 0, s * 1.4);
+    c.translate(size / 2, size * 0.85);
+    DRAW[type](c, 0, 0, 1.1);
     return cv;
   }
 
@@ -1487,7 +1474,8 @@ function renderGame() {
     `<div class="pl ${i === G.cur && G.status === 'playing' ? 'cur' : ''}"><i style="background:${p.color}"></i>${esc(ART.AVATAR_NAMES[p.avatar])} · ${esc(p.name)} · ${p.pos}/${LAST}${p.skip ? ' (гяндан)' : ''}</div>`
   ).join('');
   $('message').textContent = G.msg;
-  $('rollBtn').disabled = !canRoll();
+   const rb = document.getElementById('d14Btn');
+  if (rb) rb.disabled = !canRoll();
   $('restartBtn').hidden = G.status !== 'over' || pending > 0 || (online && G.hostId !== myId);
   $('muteBtn').textContent = muted ? 'Дуу: унтраасан' : 'Дуу: асаалттай';
 
@@ -1597,6 +1585,7 @@ function init() {
   }
 
   render();
+}
 init();
 </script>
 <script>
@@ -1695,9 +1684,15 @@ BOARD_KINDS[0] = 'plain'; // эхлэх нүд
     return 1 + Math.floor(Math.random() * 14);
   }
   function show(n) { numEl.textContent = roman(n) + '  (' + n + ')'; }
-  function fallback() {
+    function fallback() {
     cv.style.display = 'none';
-    btn.onclick = () => show(fairD14());
+    window.D14 = {
+      roll: cb => { const n = fairD14(); show(n); if (cb) cb(n); },
+      onRequest: null
+    };
+    btn.addEventListener('click', () => {
+      if (window.D14.onRequest) window.D14.onRequest();
+    });
   }
 
   if (typeof THREE === 'undefined') { fallback(); return; }
@@ -2060,12 +2055,12 @@ cam.lookAt(0, 0.6, 0);
   if (!window.D14) return;
   $('dice').style.display = 'none';
   $('rollOverlay').style.display = 'none';
-  // 14 талт шооны ганц утгыг мэдэгдэл харуулна, хуучин 2D анимац алгасна
-  window.playDice = dice => showNotice(dice);
-  function gameRoll() {
+  $('rollBtn').hidden = true;   // дубль товчийг нуух
+  window.D14.onRequest = () => {
     if (!canRoll()) return;
     window.D14.roll(a => dispatch(rollP, [a]));
-  }
+  };
+})();
   window.D14.onRequest = gameRoll;
   $('rollBtn').onclick = gameRoll;
 })();
