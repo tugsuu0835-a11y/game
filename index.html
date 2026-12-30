@@ -195,10 +195,10 @@ const QUESTIONS = [
 ];
 
 // Талбай: 1000 нүд, муруй зам. Seed тогтмол тул бүх тоглогч адил талбай харна.
-const TOTAL = 1000;
+const TOTAL = 250;
 const LAST = TOTAL - 1;
 const BOARD_K = 1.8; // замын масштаб (хэлбэр өөрчлөгдөхгүй, нүдний зай нэмэгдэнэ)
-const WORLD = { w: 1100 * BOARD_K, h: 2950 * BOARD_K };
+const WORLD = { w: 1100 * BOARD_K, h: 880 * BOARD_K };
 
 // Нүдний төрөл — нийт 100%: 50% хоосон, 50% шагнал/шийтгэл
 const KIND_WEIGHTS = [
@@ -239,7 +239,7 @@ function makeKinds() {
 
 // Зигзаг замын хяналтын цэгүүд
 function makeControlPoints() {
-  const ROWS = 24, COLS = 9, X0 = 80, X1 = 1020, Y0 = 90, DY = 115;
+  const ROWS = 6, COLS = 9, X0 = 80, X1 = 1020, Y0 = 90, DY = 115;
   const ctrl = [];
   for (let r = 0; r < ROWS; r++) {
     for (let k = 0; k < COLS; k++) {
@@ -1596,52 +1596,33 @@ function init() {
 init();
 </script>
 <script>
-  
-/* ---------- 3. Нүдний хуваарилалт: 25% шагнал, 75% шийтгэл ---------- */
+/* ---------- Нүдний хуваарилалт ----------
+   Эхлэх нүд (0) ба гарц (LAST)-аас бусад нүдийг:
+   25% шагнал, 50% асуулттай шийтгэл, 25% бусад шийтгэл */
+(function () {
+  BOARD_KINDS[0] = 'plain';
+  BOARD_KINDS[LAST] = 'win';
 
-BOARD_KINDS[LAST] = 'win';
+  // Дунд нүднүүдийн индекс (1 … LAST-1), санамсаргүй холино
+  const cells = [];
+  for (let i = 1; i < LAST; i++) cells.push(i);
+  const rnd = mulberry32(777);
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
 
-const pool = [];
+  const nReward = Math.round(cells.length * 0.25);
+  const nQuest = Math.round(cells.length * 0.5);
+  const rewards = ['fwd2', 'fwd3', 'fwd4', 'fwd5', 'roll'];
+  const questions = ['back2', 'back3'];
+  const punishments = ['jail', 'dare'];
 
-for (let i = 0; i < TOTAL - 1; i++) {
-  pool.push(i);
-}
-
-// Нүднүүдийг санамсаргүй холино
-const rnd = mulberry32(777);
-
-for (let i = pool.length - 1; i > 0; i--) {
-  const j = Math.floor(rnd() * (i + 1));
-  [pool[i], pool[j]] = [pool[j], pool[i]];
-}
-
-// 1000 нүдний хуваарилалт
-// 249 шагнал + 500 асуулт + 250 бусад шийтгэл + 1 гарц
-let pos = 0;
-
-// 25% шагнал (гарцтай нийлээд 250)
-const rewards = ['fwd2', 'fwd3', 'fwd4', 'fwd5', 'roll'];
-
-for (let i = 0; i < 249; i++) {
-  BOARD_KINDS[pool[pos++]] = rewards[i % rewards.length];
-}
-
-// 50% асуулттай шийтгэл
-const questions = ['back2', 'back3'];
-
-for (let i = 0; i < 500; i++) {
-  BOARD_KINDS[pool[pos++]] = questions[i % questions.length];
-}
-
-// 25% бусад шийтгэл
-const punishments = ['jail', 'dare'];
-
-for (let i = 0; i < 250; i++) {
-  BOARD_KINDS[pool[pos++]] = punishments[i % punishments.length];
-}
-
-BOARD_KINDS[0] = 'plain'; // эхлэх нүд
-
+  let k = 0;
+  for (let i = 0; i < nReward; i++) BOARD_KINDS[cells[k++]] = rewards[i % rewards.length];
+  for (let i = 0; i < nQuest; i++) BOARD_KINDS[cells[k++]] = questions[i % questions.length];
+  for (let i = 0; k < cells.length; i++) BOARD_KINDS[cells[k++]] = punishments[i % punishments.length];
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
