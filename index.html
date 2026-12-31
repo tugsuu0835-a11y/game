@@ -77,6 +77,8 @@ aside{background:#1a1328ee;border:1px solid #6b5a86;border-radius:14px;padding:1
 #d14Stage{display:block;width:100%;height:250px;cursor:pointer;outline:none;border-radius:10px}
 #d14Stage:focus-visible{box-shadow:0 0 0 2px #ff8a1f}
 #d14Num{font-size:28px;color:#e2d0ff;text-shadow:0 0 12px #8a4dff;min-height:40px;margin-top:4px;font-family:Georgia,serif}
+#players{max-height:260px;overflow-y:auto;padding-right:4px}
+.kick{background:#7a2a30;color:#fff;padding:1px 7px;margin:0 0 0 6px;font-size:12px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -110,6 +112,8 @@ aside{background:#1a1328ee;border:1px solid #6b5a86;border-radius:14px;padding:1
     <div id="message"></div>
     <button id="rollBtn">Шоо хаях</button>
     <button id="restartBtn" hidden>Дахин тоглох</button>
+    <button id="leaveBtn" hidden>Тоглолтоос гарах</button>
+    <button id="rejoinBtn" hidden>Буцаж нэгдэх</button>
     <button id="muteBtn">Дуу: асаалттай</button>
 </aside>
 </main>
@@ -335,11 +339,11 @@ const SPACING = PATH_LEN / LAST;      // зэргэлдээ нүдний төв�
 const TILE = SPACING * 0.86;          // дөрвөлжин нүдний тал
 const PIECE_BOX = TILE - 8;           // дүр багтах хайрцаг (ирмэгээс 4px зай)
 const PIECE_K = PIECE_BOX / 52;       // дүрийн хамгийн өндөр (шулам) ≈ 52 нэгж
-const AVATAR_CENTER = {               // дүр бүрийн биеийн төв (суурьнаас)
+const AVATAR_CENTER = {
   ghost: [0, -9], pumpkin: [0, -8], zombie: [0, -5], witch: [9, -14],
-  skeleton: [0, -7], bat: [0, -3], cat: [5, -7], vampire: [0, -6]
+  skeleton: [0, -7], bat: [0, -3], cat: [5, -7], vampire: [0, -6],
+  mummy: [0, -20], werewolf: [0, -21], spider: [0, -11], frankenstein: [0, -21]
 };
-
 // Нүд замын чиглэлд эргэсэн дөрвөлжин байна (зэргэлдээ нүд огтлолцохгүй)
 function tileAngle(i) {
   const a = BOARD_PTS[Math.max(0, i - 1)], b = BOARD_PTS[Math.min(LAST, i + 1)];
@@ -617,10 +621,12 @@ function buildScene() {
 // Нэг нүдэнд олон дүр байвал төв эргэн тойронд жигд байрлуулна
 function slotOf(idx, n) {
   if (n <= 1) return { dx: 0, dy: 0, k: 1 };
-  const cols = n <= 4 ? 2 : 3, cell = n <= 4 ? TILE * 0.36 : TILE * 0.3;
+  const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4;
+  const cell = n <= 4 ? TILE * 0.36 : n <= 6 ? TILE * 0.3 : TILE * 0.26;
+  const k = n <= 4 ? 0.4 : n <= 6 ? 0.36 : 0.3;
   const rows = Math.ceil(n / cols), r = Math.floor(idx / cols), c = idx % cols;
   const inRow = Math.min(cols, n - r * cols);
-  return { dx: (c - (inRow - 1) / 2) * cell, dy: (r - (rows - 1) / 2) * cell, k: 0.4 };
+  return { dx: (c - (inRow - 1) / 2) * cell, dy: (r - (rows - 1) / 2) * cell, k };
 }
 
 function drawBoard() {
@@ -879,12 +885,78 @@ const ART = (() => {
     poly(c, [[x - 2 * s, y - 10 * s], [x - 1 * s, y - 7 * s], [x, y - 10 * s]], '#fff');
     poly(c, [[x + 2 * s, y - 10 * s], [x + 1 * s, y - 7 * s], [x, y - 10 * s]], '#fff');
   };
+  // ---- Нэмэлт дүрүүд ----
+  D.mummy = (c, x, y, s) => {
+    rr(c, x - 10 * s, y - 24 * s, 20 * s, 26 * s, 5 * s);
+    c.fillStyle = '#e6dcc2'; c.fill();
+    c.strokeStyle = '#a99c7a'; c.lineWidth = 1.2 * s;
+    for (let i = 0; i < 5; i++) {
+      const yy = y - 21 * s + i * 4.5 * s;
+      c.beginPath(); c.moveTo(x - 10 * s, yy); c.lineTo(x + 10 * s, yy + 2 * s); c.stroke();
+    }
+    circ(c, x, y - 31 * s, 8 * s, '#e6dcc2');
+    circ(c, x - 3 * s, y - 32 * s, 1.5 * s, '#ff3b3b');
+    circ(c, x + 3 * s, y - 32 * s, 1.5 * s, '#ff3b3b');
+  };
 
+  D.werewolf = (c, x, y, s) => {
+    c.fillStyle = '#2e2016';
+    c.fillRect(x - 6 * s, y - 2 * s, 4 * s, 6 * s);
+    c.fillRect(x + 2 * s, y - 2 * s, 4 * s, 6 * s);
+    ell(c, x, y - 13 * s, 9 * s, 12 * s, '#4a3626');
+    poly(c, [[x - 7 * s, y - 34 * s], [x - 5 * s, y - 45 * s], [x - 1 * s, y - 37 * s]], '#4a3626');
+    poly(c, [[x + 7 * s, y - 34 * s], [x + 5 * s, y - 45 * s], [x + 1 * s, y - 37 * s]], '#4a3626');
+    circ(c, x, y - 31 * s, 8 * s, '#5c4530');
+    ell(c, x, y - 25 * s, 4.5 * s, 3 * s, '#7a5f46');
+    circ(c, x, y - 27 * s, 1.5 * s, '#120a06');
+    circ(c, x - 3.5 * s, y - 33 * s, 1.8 * s, '#ffd24a');
+    circ(c, x + 3.5 * s, y - 33 * s, 1.8 * s, '#ffd24a');
+    poly(c, [[x - 3 * s, y - 22 * s], [x - 1.5 * s, y - 19 * s], [x, y - 22 * s]], '#fff');
+    poly(c, [[x + 3 * s, y - 22 * s], [x + 1.5 * s, y - 19 * s], [x, y - 22 * s]], '#fff');
+  };
+
+  D.spider = (c, x, y, s) => {
+    c.strokeStyle = '#1a1420'; c.lineWidth = 1.6 * s; c.lineCap = 'round';
+    for (const d of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const yy = y - 14 * s + k * 4 * s;
+        c.beginPath();
+        c.moveTo(x + d * 5 * s, yy);
+        c.lineTo(x + d * 14 * s, yy - 7 * s + k * 2 * s);
+        c.lineTo(x + d * 19 * s, yy + 4 * s);
+        c.stroke();
+      }
+    }
+    ell(c, x, y - 6 * s, 9 * s, 7 * s, '#2a1f33');
+    circ(c, x, y - 17 * s, 6 * s, '#1f1528');
+    circ(c, x - 2.5 * s, y - 19 * s, 1.4 * s, '#ff3b3b');
+    circ(c, x + 2.5 * s, y - 19 * s, 1.4 * s, '#ff3b3b');
+  };
+
+  D.frankenstein = (c, x, y, s) => {
+    rr(c, x - 10 * s, y - 16 * s, 20 * s, 18 * s, 2 * s);
+    c.fillStyle = '#1d2a33'; c.fill();
+    rr(c, x - 12 * s, y - 40 * s, 24 * s, 25 * s, 3 * s);
+    c.fillStyle = '#6fa35a'; c.fill();
+    c.fillStyle = '#222'; c.fillRect(x - 12 * s, y - 40 * s, 24 * s, 5 * s);
+    c.fillStyle = '#9aa0a6';
+    c.fillRect(x - 15 * s, y - 27 * s, 3 * s, 6 * s);
+    c.fillRect(x + 12 * s, y - 27 * s, 3 * s, 6 * s);
+    c.fillStyle = '#111';
+    c.fillRect(x - 7 * s, y - 30 * s, 4 * s, 3 * s);
+    c.fillRect(x + 3 * s, y - 30 * s, 4 * s, 3 * s);
+    stroke(c, [[x - 9 * s, y - 33 * s], [x - 2 * s, y - 32 * s]], '#222', 1.2 * s);
+    stroke(c, [[x + 9 * s, y - 33 * s], [x + 2 * s, y - 32 * s]], '#222', 1.2 * s);
+    stroke(c, [[x - 6 * s, y - 20 * s], [x + 6 * s, y - 20 * s]], '#222', 1.4 * s);
+    stroke(c, [[x, y - 21 * s], [x, y - 18 * s]], '#222', 1.2 * s);
+  };
   const DRAW = D;
-  const AVATAR_TYPES = ['ghost', 'pumpkin', 'zombie', 'witch', 'skeleton', 'bat', 'cat', 'vampire'];
+   const AVATAR_TYPES = ['ghost', 'pumpkin', 'zombie', 'witch', 'skeleton', 'bat', 'cat', 'vampire',
+    'mummy', 'werewolf', 'spider', 'frankenstein'];
   const AVATAR_NAMES = {
     ghost: 'Сүнс', pumpkin: 'Хулуу', zombie: 'Зомби', witch: 'Шулам',
-    skeleton: 'Араг яс', bat: 'Сарьсан', cat: 'Хар муур', vampire: 'Цус сорогч'
+    skeleton: 'Араг яс', bat: 'Сарьсан', cat: 'Хар муур', vampire: 'Цус сорогч',
+    mummy: 'Мумми', werewolf: 'Чоно хүн', spider: 'Аалз', frankenstein: 'Франкенштейн'
   };
 
   // Дүрсийг бие даасан canvas дээр зурах (лобби дээр харагдуулахад)
@@ -1062,7 +1134,11 @@ function playFx(name) {
 // - config.js-д Firebase тохирсон бол онлайн горим: линкээр орсон хүн бүр адил өрөөнд нэгдэнэ (нэвтрэх шаардлагагүй).
 // - Тохируулаагүй бол нэг компьютер дээр ээлжээр тоглох горим.
 
-const COLORS = ['#ff8a1f', '#7bd389', '#8ab6ff', '#f0e04a', '#e07bd6'];
+const MAX_PLAYERS = 10;
+const COLORS = [
+  '#ff8a1f', '#7bd389', '#8ab6ff', '#f0e04a', '#e07bd6',
+  '#ff5a5a', '#5ad8ff', '#c8ff5a', '#ffffff', '#b98cff'
+];
 const OFF = [[-8, -6], [8, -6], [-8, 8], [8, 8], [0, 0]];
 const TILE_COLOR = {
   plain: '#2a2238', fwd4: '#1f6b4a', fwd5: '#1f6b4a', roll: '#2d5a8c',
@@ -1120,17 +1196,6 @@ function winP(s, p) {
 }
 
 // ---------- Үйлдлүүд (шинэ төлөв буцаана) ----------
-function joinP(G, id, name, avatar) {
-  if (G.status !== 'lobby' || G.players.length >= 5 || G.players.some(p => p.id === id)) return G;
-  if (G.players.some(p => p.avatar === avatar)) return G; // дүр давхцахгүй
-  const s = clone(G);
-  s.players.push({ id, name, avatar, color: COLORS[s.players.length], pos: 0, skip: false });
-  if (!s.hostId) s.hostId = id;
-  s.msg = `${name} нэгдлээ`;
-  setFx(s, 'bell');
-  return s;
-}
-
 function startP(G) {
   if (G.status !== 'lobby' || G.players.length < 2) return G;
   const s = clone(G);
@@ -1234,10 +1299,79 @@ function answerP(G, i) {
   }
   return s;
 }
+// Тоглогчдод өнгө олгох: ашиглагдаагүй эхний өнгийг өгнө
+function freeColor(s) {
+  const used = new Set(s.players.map(p => p.color));
+  return COLORS.find(c => !used.has(c)) || COLORS[0];
+}
+
+function joinP(G, id, name, avatar) {
+  if (G.status === 'over') return G;
+  const back = G.left && G.left[id];          // гарч явсан тоглогч буцаж орж байна уу
+  if (G.status !== 'lobby' && !back) return G;
+  if (G.players.length >= MAX_PLAYERS || G.players.some(p => p.id === id)) return G;
+  if (G.players.some(p => p.avatar === avatar)) return G;
+  const s = clone(G);
+  const pl = back
+    ? { id, name: back.name, avatar, color: freeColor(s), pos: back.pos, skip: back.skip }
+    : { id, name, avatar, color: freeColor(s), pos: 0, skip: false };
+  if (back) delete s.left[id];
+  s.players.push(pl);
+  if (!s.hostId) s.hostId = id;
+  s.msg = `${pl.name} ${back ? 'буцаж нэгдлээ' : 'нэгдлээ'}`;
+  setFx(s, 'bell');
+  return s;
+}
+
+// Тоглогчийг хасна. keep=true бол буцаж орох боломжтойгоор хадгална
+function removeP(G, id, keep) {
+  const i = G.players.findIndex(p => p.id === id);
+  if (i < 0) return G;
+  const s = clone(G);
+  const p = s.players[i];
+  const word = keep ? 'гарлаа' : 'хасагдлаа';
+
+  if (keep && s.status === 'playing') {
+    s.left = s.left || {};
+    s.left[id] = { name: p.name, avatar: p.avatar, pos: p.pos, skip: p.skip };
+  }
+  s.players.splice(i, 1);
+  if (s.hostId === id) s.hostId = s.players.length ? s.players[0].id : null;
+  s.msg = `${p.name} ${word}`;
+  setFx(s, 'bell');
+
+  if (s.status !== 'playing') return s;
+
+  if (s.players.length === 0) {
+    s.status = 'lobby'; s.cur = 0; s.phase = 'roll'; s.q = null;
+    return s;
+  }
+  if (s.players.length === 1) {
+    winP(s, s.players[0]);
+    s.msg = `${p.name} ${word} · ${s.players[0].name} ялав!`;
+    return s;
+  }
+  if (i < s.cur) {
+    s.cur--;                                   // ээлжийн тоглогч хэвээрээ
+  } else if (i === s.cur) {
+    s.cur = s.cur % s.players.length;          // ээлж дараагийнх руу шилжинэ
+    s.q = null;
+    turnStart(s);
+    s.msg = `${p.name} ${word} · ${s.msg}`;
+  }
+  return s;
+}
+
+// Зөвхөн эзэн бусдыг хасна
+function kickP(G, byId, targetId) {
+  if (G.hostId !== byId || targetId === byId) return G;
+  return removeP(G, targetId, false);
+}
 
 function restartP(G) {
-  if (G.status !== 'over') return G;
+  if (G.status !== 'over' || G.players.length < 2) return G;
   const s = clone(G);
+  s.left = {};
   s.players.forEach(p => { p.pos = 0; p.skip = false; });
   s.status = 'playing';
   s.cur = 0;
@@ -1246,6 +1380,33 @@ function restartP(G) {
   turnStart(s);
   setFx(s, 'bell');
   return s;
+}
+
+function isHost() { return !online || G.hostId === myId; }
+function canKick(p) { return isHost() && (online ? p.id !== myId : p.id !== G.hostId); }
+
+function actLeave() {
+  if (!online || !confirm('Тоглолтоос гарах уу? Буцаж орох боломжтой.')) return;
+  dispatch(removeP, [myId, true]);
+}
+
+function actRejoin() {
+  const saved = G.left && G.left[myId];
+  if (!saved) return;
+  if (G.players.length >= MAX_PLAYERS) { alert('Тоглогчийн тоо дүүрсэн байна'); return; }
+  const taken = new Set(G.players.map(p => p.avatar));
+  const avatar = !taken.has(saved.avatar) ? saved.avatar : ART.AVATAR_TYPES.find(a => !taken.has(a));
+  if (!avatar) { alert('Сул дүр үлдээгүй байна'); return; }
+  dispatch(joinP, [myId, saved.name, avatar]);
+}
+
+// Жагсаалт дахь ✕ товчийн дарааллыг нэг газраас барина
+function kickClick(e) {
+  const b = e.target.closest('[data-kick]');
+  if (!b) return;
+  const p = G.players.find(x => x.id === b.dataset.kick);
+  if (!p || !confirm(`${p.name}-г хасах уу?`)) return;
+  dispatch(kickP, [online ? myId : G.hostId, p.id]);
 }
 
 // ---------- Төлөв, холболт ----------
@@ -1437,6 +1598,7 @@ function actJoin() {
   const id = online ? myId : 'l' + Math.random().toString(36).slice(2, 8);
   $('nameIn').value = '';
   $('err').textContent = '';
+    if (G.players.length >= MAX_PLAYERS) { $('err').textContent = `Тоглогчийн тоо дүүрсэн (${MAX_PLAYERS})`; return; }
   if (G.players.some(p => p.avatar === selAvatar)) { $('err').textContent = 'Энэ дүр аль хэдийн сонгогдсон байна'; return; }
   dispatch(joinP, [id, name, selAvatar]);
 }
@@ -1488,25 +1650,28 @@ function renderLobby() {
     b.disabled = G.players.some(p => p.avatar === b.dataset.a);
   });
   $('lobbyPlayers').innerHTML = G.players.map(p =>
-    `<div class="pl"><i style="background:${p.color}"></i>${esc(ART.AVATAR_NAMES[p.avatar])} · ${esc(p.name)}${p.id === G.hostId ? ' (эзэн)' : ''}</div>`
+    `<div class="pl"><i style="background:${p.color}"></i>${esc(ART.AVATAR_NAMES[p.avatar])} · ${esc(p.name)}${p.id === G.hostId ? ' (эзэн)' : ''}${canKick(p) ? ` <button class="kick" data-kick="${p.id}">✕</button>` : ''}</div>`
   ).join('') || '<em>Хэн ч нэгдээгүй байна</em>';
   const joined = online ? G.players.some(p => p.id === myId) : false;
-  $('joinRow').hidden = online && (joined || G.players.length >= 5);
-  $('startBtn').hidden = !(G.players.length >= 2 && (!online || G.hostId === myId));
+  $('joinRow').hidden = online && (joined || G.players.length >= MAX_PLAYERS);
+  $('startBtn').hidden = !(G.players.length >= 2 && isHost());
 }
 
 function renderGame() {
   $('players').innerHTML = G.players.map((p, i) =>
-    `<div class="pl ${i === G.cur && G.status === 'playing' ? 'cur' : ''}"><i style="background:${p.color}"></i>${esc(ART.AVATAR_NAMES[p.avatar])} · ${esc(p.name)} · ${p.pos}/${LAST}${p.skip ? ' (гяндан)' : ''}</div>`
+    `<div class="pl ${i === G.cur && G.status === 'playing' ? 'cur' : ''}"><i style="background:${p.color}"></i>${esc(ART.AVATAR_NAMES[p.avatar])} · ${esc(p.name)} · ${p.pos}/${LAST}${p.skip ? ' (гяндан)' : ''}${canKick(p) ? ` <button class="kick" data-kick="${p.id}">✕</button>` : ''}</div>`
   ).join('');
   $('message').textContent = G.msg;
-   const rb = document.getElementById('d14Btn');
-  if (rb) rb.disabled = !canRoll();
-  $('restartBtn').hidden = G.status !== 'over' || pending > 0 || (online && G.hostId !== myId);
+  $('restartBtn').hidden = G.status !== 'over' || pending > 0 || !isHost();
   $('muteBtn').textContent = muted ? 'Дуу: унтраасан' : 'Дуу: асаалттай';
 
-  // Асуулт нь дүр нүүж дууссаны дараа л гарна
-  const showQ = G.status === 'playing' && G.phase === 'question' && G.q !== null && pending === 0;
+  const inGame = online && G.players.some(p => p.id === myId);
+  const canBack = online && !inGame && G.status === 'playing' && !!(G.left && G.left[myId]);
+  $('leaveBtn').hidden = !inGame;
+  $('rejoinBtn').hidden = !canBack;
+
+  const showQ = G.status === 'playing' && G.phase === 'question' && G.q !== null
+    && pending === 0 && !!G.players[G.cur];
   $('modal').hidden = !showQ;
   if (showQ) {
     const q = QUESTIONS[G.q];
@@ -1559,14 +1724,33 @@ function makeId() {
     return 'p' + Math.random().toString(36).slice(2, 10);
   }
 }
+// ---------- Тоглогчийн онлайн байдал ----------
+const GRACE_MS = 8000;     // холболт тасраад 8 секунд хүлээнэ
+let presence = null;       // { [id]: true }, одоо холбогдсон тоглогчид
+let presenceOk = false;    // өөрийн presence амжилттай бичигдсэн эсэх
+const goneTimers = {};
 
+function checkGone() {
+  if (!online || !presenceOk || presence === null) return;
+  G.players.forEach(p => {
+    if (presence[p.id]) {
+      clearTimeout(goneTimers[p.id]);
+      delete goneTimers[p.id];
+    } else if (!goneTimers[p.id]) {
+      goneTimers[p.id] = setTimeout(() => {
+        delete goneTimers[p.id];
+        if (presence && !presence[p.id]) dispatch(removeP, [p.id, true]);
+      }, GRACE_MS);
+    }
+  });
+}
 function init() {
-  // Дүр, товчлуурыг хамгийн түрүүнд холбоно
   buildAvatars();
   $('joinBtn').onclick = actJoin;
   $('startBtn').onclick = actStart;
-  $('rollBtn').onclick = actRoll;
   $('restartBtn').onclick = actRestart;
+  $('leaveBtn').onclick = actLeave;
+  $('rejoinBtn').onclick = actRejoin;
   $('copyBtn').onclick = () => {
     const url = location.href;
     const fallback = () => { $('err').textContent = url; };
@@ -1574,31 +1758,44 @@ function init() {
     else fallback();
   };
   $('muteBtn').onclick = () => { setMuted(!muted); render(); };
+  $('lobbyPlayers').addEventListener('click', kickClick);
+  $('players').addEventListener('click', kickClick);
   document.addEventListener('pointerdown', () => audioInit(), { once: true });
 
-  // Өрөөний код
   code = (location.hash.slice(1) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   if (!code) {
     code = Math.random().toString(36).slice(2, 6).toUpperCase();
     try { location.hash = code; } catch (e) { /* хаяг өөрчлөгдөхгүй бол алгасна */ }
   }
 
-  // Тоглогчийн ID, онлайн холболт
-    myId = makeId();
+  myId = makeId();
   const db = initFirebase();
   if (db) {
     online = true;
     ref = db.ref('rooms/' + code);
+    const myPresence = db.ref('presence/' + code + '/' + myId);
 
-    // Холболтын төлөв (автоматаар шинэчлэгдэнэ)
     db.ref('.info/connected').on('value', s => {
       $('conn').textContent = s.val() ? '● Онлайн' : '○ Холбогдож байна…';
+      if (s.val()) {
+        // Холболт тасарвал сервер өөрөө устгана
+        myPresence.onDisconnect().remove();
+        myPresence.set(true)
+          .then(() => { presenceOk = true; checkGone(); })
+          .catch(err => console.error('Presence бичих алдаа:', err));
+      }
+    });
+
+    db.ref('presence/' + code).on('value', s => {
+      presence = s.val() || {};
+      checkGone();
     });
 
     ref.on('value', snap => {
       SNAP = normalize(snap.val());
       G = clone(SNAP);
       render();
+      checkGone();
     }, err => {
       console.error(err);
       const msg = String(err?.message ?? err);
