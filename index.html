@@ -79,10 +79,48 @@ aside{background:#1a1328ee;border:1px solid #6b5a86;border-radius:14px;padding:1
 #d14Num{font-size:28px;color:#e2d0ff;text-shadow:0 0 12px #8a4dff;min-height:40px;margin-top:4px;font-family:Georgia,serif}
 #players{max-height:260px;overflow-y:auto;padding-right:4px}
 .kick{background:#7a2a30;color:#fff;padding:1px 7px;margin:0 0 0 6px;font-size:12px;border-radius:6px}
+/* ===== Загвар: компьютер / утас ===== */
+header{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}
+header h1{margin:6px 0;font-size:clamp(18px,3vw,26px)}
+#layoutBtn{margin:0;padding:6px 12px;font-size:13px;min-height:0}
+.mode-pc header{flex-direction:row;justify-content:center}
+.mode-pc #layoutBtn{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+
+/* Компьютер: дэлгэц дотор багтана, гүйлгэлт зөвхөн талбайд */
+.mode-pc.ingame{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.mode-pc.ingame header{flex:0 0 auto}
+.mode-pc.ingame main{flex:1 1 auto;min-height:0;width:100%;max-width:1400px;margin:0 auto;box-sizing:border-box;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr)}
+.mode-pc.ingame #boardWrap{height:100%;min-height:0}
+.mode-pc.ingame aside{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.mode-pc #d14Stage{height:clamp(110px,24vh,200px)}
+.mode-pc #dieBox{margin:4px 0}
+.mode-pc #d14Num{font-size:clamp(15px,2.2vh,22px);min-height:0;margin:2px 0}
+.mode-pc #message{min-height:0;font-size:15px;margin:6px 0}
+.mode-pc #rollBtn{width:100%;margin:4px 0;padding:10px;font-size:17px}
+.mode-pc #players{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;padding-right:4px}
+.mode-pc .sideBtns{display:flex;flex-wrap:wrap;gap:4px}
+.mode-pc .sideBtns button{margin:4px 0 0;padding:8px 10px;font-size:13px}
+
+/* Утас: гүйлгэлт бүх хуудсанд */
+.mode-phone main{grid-template-columns:1fr;width:100%;box-sizing:border-box}
+.mode-phone #boardWrap{height:52vh;min-height:240px}
+.mode-phone #d14Stage{height:160px}
+.mode-phone #players{max-height:180px;overflow-y:auto}
+.mode-phone #rollBtn{width:100%}
+.mode-phone button{padding:12px 16px;font-size:16px;min-height:44px}
+.mode-phone .av{padding:4px;min-height:0;font-size:inherit}
+.mode-phone .kick{padding:2px 8px;font-size:13px;min-height:0}
+.mode-phone #layoutBtn{padding:6px 12px;font-size:13px;min-height:0}
+.mode-phone .sideBtns{display:flex;flex-wrap:wrap;gap:4px}
+
+.dn-num{font-size:clamp(44px,13vw,72px)}
 </style>
 </head>
 <body>
-<header><h1>Сүнсний зам</h1></header>
+<header>
+  <h1>Сүнсний зам</h1>
+  <button id="layoutBtn">Загвар: Авто</button>
+</header>
 
 <!-- ЛОББИ -->
 <section id="lobby" class="panel">
@@ -104,18 +142,20 @@ aside{background:#1a1328ee;border:1px solid #6b5a86;border-radius:14px;padding:1
 <main id="game" hidden>
   <div id="boardWrap"><canvas id="board"></canvas></div>
   <aside>
-    <div id="players"></div>
     <div id="dieBox">
       <canvas id="d14Stage" tabindex="0" role="button" aria-label="Шоо хаях"></canvas>
       <div id="d14Num">—</div>
     </div>
     <div id="message"></div>
     <button id="rollBtn">Шоо хаях</button>
-    <button id="restartBtn" hidden>Дахин тоглох</button>
-    <button id="leaveBtn" hidden>Тоглолтоос гарах</button>
-    <button id="rejoinBtn" hidden>Буцаж нэгдэх</button>
-    <button id="muteBtn">Дуу: асаалттай</button>
-</aside>
+    <div id="players"></div>
+    <div class="sideBtns">
+      <button id="restartBtn" hidden>Дахин тоглох</button>
+      <button id="leaveBtn" hidden>Тоглолтоос гарах</button>
+      <button id="rejoinBtn" hidden>Буцаж нэгдэх</button>
+      <button id="muteBtn">Дуу: асаалттай</button>
+    </div>
+  </aside>
 </main>
 
 <!-- АСУУЛТ -->
@@ -137,8 +177,10 @@ aside{background:#1a1328ee;border:1px solid #6b5a86;border-radius:14px;padding:1
     <svg class="dn-deco d-web-r" width="58" height="58" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#d8c8f0" stroke-opacity=".5"><path d="M0 0L60 60M0 0L60 30M0 0L30 60M0 0L56 16M0 0L16 56"/><path d="M0 12Q12 12 12 0M0 26Q26 26 26 0M0 40Q40 40 40 0"/></g></svg>
     <svg class="dn-deco d-bat" width="54" height="27" viewBox="0 0 60 30" aria-hidden="true"><path d="M30 10Q22 0 10 4Q14 10 6 12Q14 14 18 13Q22 20 30 22Q38 20 42 13Q46 14 54 12Q46 10 50 4Q38 0 30 10Z" fill="#120818"/><circle cx="26" cy="12" r="1.6" fill="#ff7a1a"/><circle cx="34" cy="12" r="1.6" fill="#ff7a1a"/></svg>
     <div class="dn-title">ШОО ҮГ ХЭЛЛЭЭ!</div>
-    <div class="dn-row">
+        <div class="dn-row">
       <span class="dn-num" id="dnA"></span>
+      <span class="dn-plus">+</span>
+      <span class="dn-num" id="dnB"></span>
     </div>
     <div class="dn-sum">Урагшлах нүд <b id="dnSum"></b></div>
     <div class="dn-deco-row">
@@ -1225,15 +1267,15 @@ function drawQuestion(s) {
   s.lastQ = q;
   return q;
 }
-function rollP(G, a) {
+function rollP(G, a, b) {
   if (G.status !== 'playing' || G.phase !== 'roll') return G;
   const s = clone(G);
   const p = s.players[s.cur];
-  const t = a;
-  s.dice = a;
+  const t = a + b;
+  s.dice = { a, b };
   s.rollId = (G.rollId || 0) + 1;
   p.pos = Math.min(p.pos + t, LAST);
-  const note = `${p.name}: ${a} нүд урагш` ;
+  const note = `${p.name}: ${a} + ${b} = ${t} нүд урагш`;
   setFx(s, 'rattle');
 
   if (p.pos >= LAST) { winP(s, p); return s; }
@@ -1451,14 +1493,15 @@ function enqueue(task) {
 function showNotice(dice) {
   return new Promise(resolve => {
     const box = $('diceNotice'), card = box.querySelector('.dn-card');
-    const value = Number(dice);
-    $('dnA').textContent = value;
-    $('dnSum').textContent = value;
+    const a = Number(dice.a), b = Number(dice.b);
+    $('dnA').textContent = a;
+    $('dnB').textContent = b;
+    $('dnSum').textContent = a + b;
     spawnSparks(card);
 
     card.classList.remove('show', 'hide');
     box.hidden = false;
-    void card.offsetWidth;            // анимацийг дахин эхлүүлэх
+    void card.offsetWidth;
     card.classList.add('show');
 
     setTimeout(() => {
@@ -1472,7 +1515,6 @@ function showNotice(dice) {
     }, 1600);
   });
 }
-
 // Ид шидийн тоосонцор (CSS хувьсагчаар чиглэлийг өгнө)
 function spawnSparks(card) {
   card.querySelectorAll('.dn-spark').forEach(s => s.remove());
@@ -1619,6 +1661,7 @@ function render() {
   const lobby = G.status === 'lobby';
   $('lobby').hidden = !lobby;
   $('game').hidden = lobby;
+  document.body.classList.toggle('ingame', !lobby);
   $('roomCode').textContent = code;
 
   // Дүр бүрийн харагдах байрлалыг бүртгэнэ.
@@ -1842,10 +1885,15 @@ init();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
+// ===== ХОЁР ШОО (Three.js) =====
 (function () {
   const cv = document.getElementById('d14Stage');
   const numEl = document.getElementById('d14Num');
-  if (!cv || !numEl) return;
+  const btn = document.getElementById('rollBtn');
+
+  const api = { isBusy: () => false, roll: null };
+  window.D14 = api;
+  if (!cv || !numEl || !btn) return;
 
   const ROMAN = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
   function roman(n) {
@@ -1853,6 +1901,7 @@ init();
     for (const [v, r] of ROMAN) while (n >= v) { s += r; n -= v; }
     return s;
   }
+
   // Ижил магадлалтай 1–14
   function fairD14() {
     const span = 4294967296, lim = span - (span % 14);
@@ -1864,42 +1913,40 @@ init();
     }
     return 1 + Math.floor(Math.random() * 14);
   }
-  function show(n) { numEl.textContent = roman(n) + '  (' + n + ')'; }
 
-  let busy = false;
-  let onDone = null;
-  const api = { isBusy: () => busy, throwDie: null };
-  window.D14 = api;
+  function showResult(a, b) {
+    numEl.textContent = `${a} + ${b} = ${a + b}`;
+  }
 
-  // Fallback: WebGL ажиллахгүй үед тоон шоо
+  // WebGL ажиллахгүй бол шооны оронд тоо гаргана
   function fallback() {
     cv.style.display = 'none';
-    api.throwDie = cb => {
-      if (busy) return false;
-      const n = fairD14();
-      show(n);
-      if (cb) cb(n);
+    api.roll = cb => {
+      const a = fairD14(), b = fairD14();
+      showResult(a, b);
+      if (cb) cb({ a, b });
       return true;
     };
   }
 
   if (typeof THREE === 'undefined') { fallback(); return; }
+  const T = THREE;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   } catch (e) { fallback(); return; }
-
-  const T = THREE;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  const CH = 250;
+
   const scene = new T.Scene();
-  const cam = new T.PerspectiveCamera(30, 1, 0.1, 50);
-  cam.position.set(0, 3.2, 7.5);
-  cam.lookAt(0, 0.6, 0);
+  const cam = new T.PerspectiveCamera(30, 1, 0.1, 80);
   function resize() {
-    const w = cv.clientWidth || 240;
-    renderer.setSize(w, CH, false);
-    cam.aspect = w / CH;
+    const w = cv.clientWidth || 300, h = cv.clientHeight || 180;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h;
+    // Хоёр шоо, тавцан хоёулаа багтахаар камераа холдуулна
+    const k = Math.max(1, (3.1 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) / 7.5);
+    cam.position.set(0, 3.2 * k, 7.5 * k);
+    cam.lookAt(0, 0.6, 0);
     cam.updateProjectionMatrix();
   }
   resize();
@@ -1909,14 +1956,14 @@ init();
   const key = new T.DirectionalLight(0xffdcb0, 1.2);
   key.position.set(-3, 6, 4);
   scene.add(key);
-  const glowL = new T.PointLight(0x9b5cff, 3, 12);
-  glowL.position.set(2.2, 1.6, 2.4);
+  const glowL = new T.PointLight(0x9b5cff, 3, 14);
+  glowL.position.set(2.4, 1.6, 2.4);
   scene.add(glowL);
-  const glowR = new T.PointLight(0x6d3bff, 2.2, 10);
+  const glowR = new T.PointLight(0x6d3bff, 2.2, 12);
   glowR.position.set(-2.6, 0.7, -1.6);
   scene.add(glowR);
 
-  // ---- Шооны геометр: 14 нүүрт трапецоэдр ----
+  // ---- Шооны геометр (нэг удаа): 14 нүүртэй трапецоэдр ----
   const N = 7, SC = 0.85, UP = new T.Vector3(0, 1, 0);
   const cosP = Math.cos(Math.PI / N);
   const hh = 0.1, Hh = hh * (1 + cosP) / (1 - cosP);
@@ -1934,9 +1981,8 @@ init();
   for (let i = 0; i < N; i++) { NUM[i] = i + 1; NUM[N + ((i + 3) % N)] = 2 * N - i; }
   NUM.forEach((n, k) => { FACE_OF[n] = k; });
 
-  const die = new T.Group();
-  die.scale.setScalar(SC);
-  scene.add(die);
+  const proto = new T.Group();
+  proto.scale.setScalar(SC);
   const faceN = [], faceE = [], faceMat = [], EDGES = new Map();
   const addE = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (!EDGES.has(k)) EDGES.set(k, [a, b]); };
   const SZ = 512;
@@ -2017,7 +2063,7 @@ init();
       roughness: 0.4, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1
     });
     faceMat.push(mat);
-    die.add(new T.Mesh(geo, mat));
+    proto.add(new T.Mesh(geo, mat));
     faceN[k] = nOut;
     faceE[k] = e1;
     addE(P, S1); addE(S1, O); addE(O, S2); addE(S2, P);
@@ -2030,8 +2076,15 @@ init();
     const m = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, dir.length(), 8), EDGE_MAT);
     m.position.copy(A).add(B).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(UP, dir.normalize());
-    die.add(m);
+    proto.add(m);
   });
+
+  // Хоёр шоо геометр, материалаа хуваалцана (текстураа нэг удаа л зурна)
+  const dieA = proto;
+  const dieB = proto.clone();
+  dieA.position.x = -0.95;
+  dieB.position.x = 0.95;
+  scene.add(dieA, dieB);
 
   function orient(k) {
     const q1 = new T.Quaternion().setFromUnitVectors(faceN[k], UP);
@@ -2047,8 +2100,11 @@ init();
     }
     return m;
   }
+  dieA.quaternion.copy(orient(0));
+  dieB.quaternion.copy(orient(3));
 
   // ---- Тавцан ----
+  const PLAT_R = 2.7;
   function platTex(em) {
     const c = document.createElement('canvas');
     c.width = c.height = 512;
@@ -2086,7 +2142,7 @@ init();
     emissive: 0x8a4dff, emissiveIntensity: 0.8, roughness: 0.9
   });
   const sideMat = new T.MeshStandardMaterial({ color: 0x1d1628, roughness: 1 });
-  const plat = new T.Mesh(new T.CylinderGeometry(2.0, 2.2, 0.35, 56), [sideMat, topMat, sideMat]);
+  const plat = new T.Mesh(new T.CylinderGeometry(PLAT_R, PLAT_R + 0.2, 0.35, 64), [sideMat, topMat, sideMat]);
   plat.position.y = -0.175;
   scene.add(plat);
 
@@ -2101,391 +2157,25 @@ init();
     g.fillRect(0, 0, 128, 128);
     return new T.CanvasTexture(c);
   }
-  const glowM = new T.Mesh(new T.PlaneGeometry(3.6, 3.6), new T.MeshBasicMaterial({
+  const glowM = new T.Mesh(new T.PlaneGeometry(PLAT_R * 2.1, PLAT_R * 2.1), new T.MeshBasicMaterial({
     map: radial('150,85,255', 0.85), transparent: true, depthWrite: false, blending: T.AdditiveBlending
   }));
   glowM.rotation.x = -Math.PI / 2;
   glowM.position.y = 0.01;
   scene.add(glowM);
-  const shadowM = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({
-    map: radial('0,0,0', 0.9), transparent: true, depthWrite: false
-  }));
-  shadowM.rotation.x = -Math.PI / 2;
-  shadowM.position.y = 0.012;
-  scene.add(shadowM);
 
-  const smokeTex = radial('170,100,255', 0.6);
-  const smoke = [];
-  for (let i = 0; i < 10; i++) {
-    const s = new T.Sprite(new T.SpriteMaterial({
-      map: smokeTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.3
+  function makeShadow(x) {
+    const m = new T.Mesh(new T.PlaneGeometry(2.0, 2.0), new T.MeshBasicMaterial({
+      map: radial('0,0,0', 0.9), transparent: true, depthWrite: false
     }));
-    s.scale.setScalar(1.6 + Math.random() * 1.2);
-    s.userData = { a: Math.random() * 6.2832, r: 1.1 + Math.random() * 0.9, y: Math.random() * 2.2, sp: 0.15 + Math.random() * 0.2 };
-    scene.add(s);
-    smoke.push(s);
-  }
-  const DN = 60, dArr = new Float32Array(DN * 3);
-  for (let i = 0; i < DN; i++) {
-    dArr[i * 3] = (Math.random() - 0.5) * 4;
-    dArr[i * 3 + 1] = Math.random() * 2.4;
-    dArr[i * 3 + 2] = (Math.random() - 0.5) * 4;
-  }
-  const dGeo = new T.BufferGeometry();
-  dGeo.setAttribute('position', new T.BufferAttribute(dArr, 3));
-  scene.add(new T.Points(dGeo, new T.PointsMaterial({
-    color: 0xc9a3ff, size: 0.07, map: radial('255,255,255', 1),
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending
-  })));
-
-  // ---- Эргэлт ----
-  let t0 = 0, rN = 1, th1 = 0, th2 = 0, ax1, ax2, qFrom, qMid, qTo;
-  const DUR_A = 1600, DUR_B = 750;
-  const rndAxis = () => new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-  function pose(u) {
-    const e = 1 - Math.pow(1 - u, 3);
-    const r1 = new T.Quaternion().setFromAxisAngle(ax1, th1 * e);
-    const r2 = new T.Quaternion().setFromAxisAngle(ax2, th2 * e);
-    return new T.Quaternion().multiplyQuaternions(r1, r2).multiply(qFrom);
-  }
-
-  // Шоо хаах. Үр дүн дууссаны дараа cb(n) дуудагдана.
-  function start(cb) {
-    if (busy) return false;
-    rN = fairD14();
-    qFrom = die.quaternion.clone();
-    ax1 = rndAxis();
-    ax2 = rndAxis();
-    th1 = 2 * Math.PI * (3 + 2 * Math.random());
-    th2 = 2 * Math.PI * (2 + 2 * Math.random()) * (Math.random() < 0.5 ? -1 : 1);
-    qMid = pose(1);
-    qTo = orient(FACE_OF[rN]);
-    onDone = typeof cb === 'function' ? cb : null;
-    busy = true;
-    numEl.textContent = '…';
-    t0 = performance.now();
-    return true;
-  }
-  api.throwDie = start;
-
-  let last = performance.now();
-  let lastW = 0;
-  function frame(now) {
-    requestAnimationFrame(frame);
-    if (cv.clientWidth && cv.clientWidth !== lastW) { lastW = cv.clientWidth; resize(); }
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    let hop = 0;
-    if (busy) {
-      const el = Math.max(0, now - t0);
-      if (el < DUR_A) {
-        const u = el / DUR_A;
-        die.quaternion.copy(pose(u));
-        hop = 0.9 * Math.abs(Math.sin(u * Math.PI * 2.2)) * (1 - u);
-      } else if (el < DUR_A + DUR_B) {
-        const v = (el - DUR_A) / DUR_B;
-        die.quaternion.copy(qMid).slerp(qTo, v * v * (3 - 2 * v));
-        hop = 0.1 * Math.abs(Math.sin(v * Math.PI * 2)) * (1 - v);
-      } else {
-        busy = false;
-        die.quaternion.copy(qTo);
-        show(rN);
-        const f = onDone; onDone = null;
-        if (f) f(rN);
-      }
-    }
-    die.position.y = -lowY(die.quaternion) + 0.03 + hop;
-
-    const p = 0.5 + 0.5 * Math.sin(now * 0.0025);
-    faceMat.forEach(m => { m.emissiveIntensity = 0.7 + 0.45 * p; });
-    glowL.intensity = 2.4 + 1.2 * p;
-    glowM.material.opacity = 0.55 + 0.3 * p;
-    shadowM.material.opacity = 0.85 * Math.max(0.2, 1 - hop * 2.5);
-    smoke.forEach(s => {
-      const d = s.userData;
-      d.a += dt * d.sp;
-      d.y += dt * 0.15;
-      if (d.y > 2.4) d.y = 0;
-      s.position.set(Math.cos(d.a) * d.r, 0.2 + d.y, Math.sin(d.a) * d.r);
-      s.material.rotation += dt * 0.25;
-      s.material.opacity = 0.2 + 0.15 * p;
-    });
-    const dp = dGeo.attributes.position.array;
-    for (let i = 1; i < dp.length; i += 3) {
-      dp[i] += dt * 0.12;
-      if (dp[i] > 2.4) dp[i] = 0;
-    }
-    dGeo.attributes.position.needsUpdate = true;
-    renderer.render(scene, cam);
-  }
-  die.quaternion.copy(orient(0));
-  requestAnimationFrame(frame);
-})();
-</script>
-  <script>
-  // Ижил магадлалтай 1–14: хэтрүүлсэн түүвэрлэлт (modulo bias-гүй)
-  function fairD14() {
-    const span = 4294967296, lim = span - (span % 14);
-    if (window.crypto && crypto.getRandomValues) {
-      const a = new Uint32Array(1);
-      let x;
-      do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim);
-      return (x % 14) + 1;
-    }
-    return 1 + Math.floor(Math.random() * 14);
-  }
-  function show(n) { numEl.textContent = roman(n) + '  (' + n + ')'; }
-    function fallback() {
-    cv.style.display = 'none';
-    window.D14 = {
-      roll: cb => { const n = fairD14(); show(n); if (cb) cb(n); },
-      onRequest: null
-    };
-    btn.addEventListener('click', () => {
-      if (window.D14.onRequest) window.D14.onRequest();
-    });
-  }
-
-  if (typeof THREE === 'undefined') { fallback(); return; }
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  } catch (e) { fallback(); return; }
-
-  const T = THREE;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  const CH = 250;
-  const scene = new T.Scene();
-  const cam = new T.PerspectiveCamera(30, 1, 0.1, 50);
-
-// Шооны хажуу болон дээд нүүрийг илүү тод харуулах өнцөг
-cam.position.set(0, 3.2, 7.5);
-cam.lookAt(0, 0.6, 0);
-  function resize() {
-    const w = cv.clientWidth || 240;
-    renderer.setSize(w, CH, false);
-    cam.aspect = w / CH;
-    cam.updateProjectionMatrix();
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  scene.add(new T.AmbientLight(0x2b1d45, 0.9));
-  const key = new T.DirectionalLight(0xffdcb0, 1.2);
-  key.position.set(-3, 6, 4);
-  scene.add(key);
-  const glowL = new T.PointLight(0x9b5cff, 3, 12);
-  glowL.position.set(2.2, 1.6, 2.4);
-  scene.add(glowL);
-  const glowR = new T.PointLight(0x6d3bff, 2.2, 10);
-  glowR.position.set(-2.6, 0.7, -1.6);
-  scene.add(glowR);
-
-  // ---- Геометр: долоон өнцөгт трапецоэдр (14 нүүртэй) ----
-  const N = 7, SC = 0.85, UP = new T.Vector3(0, 1, 0);
-  const cosP = Math.cos(Math.PI / N);
-  const hh = 0.1, Hh = hh * (1 + cosP) / (1 - cosP);
-  const V = [new T.Vector3(0, Hh, 0), new T.Vector3(0, -Hh, 0)];
-  const U = i => 2 + ((i % N) + N) % N;
-  const L = i => 9 + ((i % N) + N) % N;
-  for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N; V.push(new T.Vector3(Math.cos(a), hh, Math.sin(a))); }
-  for (let i = 0; i < N; i++) { const a = 2 * Math.PI * (i + 0.5) / N; V.push(new T.Vector3(Math.cos(a), -hh, Math.sin(a))); }
-
-  const FACES = [];
-  for (let i = 0; i < N; i++) FACES.push([0, U(i), L(i), U(i + 1)]);
-  for (let m = 0; m < N; m++) FACES.push([1, L(m), U(m + 1), L(m + 1)]);
-
-  // Эсрэг талын нүүрүүдийн нийлбэр 15 (жинхэнэ шоотой адил)
-  const NUM = new Array(2 * N), FACE_OF = [];
-  for (let i = 0; i < N; i++) { NUM[i] = i + 1; NUM[N + ((i + 3) % N)] = 2 * N - i; }
-  NUM.forEach((n, k) => { FACE_OF[n] = k; });
-
-  const die = new T.Group();
-  die.scale.setScalar(SC);
-  scene.add(die);
-  const faceN = [], faceE = [], faceMat = [], EDGES = new Map();
-  const addE = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (!EDGES.has(k)) EDGES.set(k, [a, b]); };
-  const SZ = 512;
-
-  function drawFace(pts, n, em) {
-    const c = document.createElement('canvas');
-    c.width = c.height = SZ;
-    const g = c.getContext('2d');
-    g.fillStyle = '#000';
-    g.fillRect(0, 0, SZ, SZ);
-    const path = P => { g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
-    const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4;
-    const inner = pts.map(([x, y]) => [cx + (x - cx) * 0.7, cy + (y - cy) * 0.7]);
-    if (!em) {
-      g.fillStyle = '#16101f'; path(pts); g.fill();
-      g.strokeStyle = '#b07a3a'; g.lineWidth = 14; path(pts); g.stroke();
-    }
-    g.strokeStyle = em ? '#a77bff' : '#b07a3a'; g.lineWidth = 4; path(inner); g.stroke();
-    // Ирмэг дагуух руни тэмдгүүд
-    g.strokeStyle = em ? '#8a4dff' : '#d9b56a'; g.lineWidth = 3;
-    for (let i = 0; i < 4; i++) {
-      const a = inner[i], b = inner[(i + 1) % 4];
-      const dx = b[0] - a[0], dy = b[1] - a[1], Lq = Math.hypot(dx, dy) || 1;
-      const ux = dx / Lq, uy = dy / Lq, nx = -uy, ny = ux;
-      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-      g.beginPath();
-      g.moveTo(mx + nx * 9, my + ny * 9); g.lineTo(mx - nx * 9, my - ny * 9);
-      g.moveTo(mx + nx * 9, my + ny * 9); g.lineTo(mx + nx * 9 - ux * 6, my + ny * 9 - uy * 6);
-      g.stroke();
-    }
-    // Римийн цифр
-    const txt = roman(n);
-    g.font = 'bold 100px Georgia, serif';
-    const w = g.measureText(txt).width;
-    const fs = Math.min(SZ * 0.2, 100 * SZ * 0.26 / w);
-    g.font = `bold ${fs}px Georgia, serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = em ? '#ffffff' : '#e8d8ff';
-    g.shadowColor = '#9b5cff'; g.shadowBlur = em ? 22 : 6;
-    g.fillText(txt, cx, cy + 2);
-    return c;
-  }
-
-  for (let k = 0; k < 2 * N; k++) {
-    const [P, S1, O, S2] = FACES[k];
-    const A = V[P], B = V[S1], C = V[O];
-    const cen = V[P].clone().add(V[S1]).add(V[O]).add(V[S2]).multiplyScalar(0.25);
-    const nrm = new T.Vector3().crossVectors(B.clone().sub(A), C.clone().sub(A)).normalize();
-    const flip = nrm.dot(cen) < 0;
-    const nOut = flip ? nrm.clone().negate() : nrm;
-
-    // UV: текст нь дээд ирмэгээрээ зөв, толин биш харагдахаар
-    const poleTop = V[P].y > V[O].y;
-    const Tt = poleTop ? P : O, Bt = poleTop ? O : P;
-    const e1 = V[Tt].clone().sub(V[Bt]).normalize();
-    const rgt = new T.Vector3().crossVectors(e1, nOut);
-    const ids = [P, S1, O, S2];
-    const xy = ids.map(i => { const d = V[i].clone().sub(V[Bt]); return [d.dot(rgt), d.dot(e1)]; });
-    const x0 = Math.min(...xy.map(p => p[0])), x1 = Math.max(...xy.map(p => p[0]));
-    const y0 = Math.min(...xy.map(p => p[1])), y1 = Math.max(...xy.map(p => p[1]));
-    const sc = 0.9 / Math.max(x1 - x0, y1 - y0);
-    const uv = xy.map(([x, y]) => [0.5 + (x - (x0 + x1) / 2) * sc, 0.5 + (y - (y0 + y1) / 2) * sc]);
-    const pts = uv.map(([u, v]) => [u * SZ, (1 - v) * SZ]);
-
-    const order = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
-    const pos = [], nor = [], uvs = [];
-    for (const j of order) {
-      const p = V[ids[j]];
-      pos.push(p.x, p.y, p.z);
-      nor.push(nOut.x, nOut.y, nOut.z);
-      uvs.push(uv[j][0], uv[j][1]);
-    }
-    const geo = new T.BufferGeometry();
-    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-    geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
-    const mat = new T.MeshPhysicalMaterial({
-      map: new T.CanvasTexture(drawFace(pts, NUM[k], false)),
-      emissiveMap: new T.CanvasTexture(drawFace(pts, NUM[k], true)),
-      emissive: 0xa46bff, emissiveIntensity: 0.9,
-      roughness: 0.4, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1
-    });
-    faceMat.push(mat);
-    die.add(new T.Mesh(geo, mat));
-    faceN[k] = nOut;
-    faceE[k] = e1;
-    addE(P, S1); addE(S1, O); addE(O, S2); addE(S2, P);
-  }
-
-  // Биеийн ирмэг: сүрлэн хүрэн гуулин
-  const EDGE_MAT = new T.MeshStandardMaterial({ color: 0xb07a3a, metalness: 0.9, roughness: 0.28, emissive: 0x2a1205, emissiveIntensity: 0.5 });
-  EDGES.forEach(([a, b]) => {
-    const A = V[a], B = V[b];
-    const dir = B.clone().sub(A);
-    const m = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, dir.length(), 8), EDGE_MAT);
-    m.position.copy(A).add(B).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(UP, dir.normalize());
-    die.add(m);
-  });
-
-  // Нүүр n нь дээд талд, текст нь камер руу зөв харахаар эргүүлэх
-  function orient(k) {
-    const q1 = new T.Quaternion().setFromUnitVectors(faceN[k], UP);
-    const w = faceE[k].clone().applyQuaternion(q1);
-    const th = Math.PI - Math.atan2(w.x, w.z);
-    return new T.Quaternion().setFromAxisAngle(UP, th).multiply(q1);
-  }
-  function lowY(q) {
-    let m = Infinity;
-    for (const p of V) {
-      const y = p.clone().multiplyScalar(SC).applyQuaternion(q).y;
-      if (y < m) m = y;
-    }
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.012, 0);
+    scene.add(m);
     return m;
   }
+  const shadowA = makeShadow(-0.95), shadowB = makeShadow(0.95);
 
-  // ---- Тавцан: чулуun хавтан ба ид шидийн тойрог ----
-  function platTex(em) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 512;
-    const g = c.getContext('2d');
-    g.fillStyle = em ? '#000' : '#1b1427';
-    g.fillRect(0, 0, 512, 512);
-    if (!em) for (let i = 0; i < 120; i++) {
-      g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,58,92' : '8,6,12'},${0.25 + Math.random() * 0.35})`;
-      g.beginPath();
-      g.ellipse(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 22, 4 + Math.random() * 12, Math.random() * 3, 0, 6.2832);
-      g.fill();
-    }
-    g.strokeStyle = em ? '#9b5cff' : '#5c3f8a';
-    g.lineWidth = em ? 3 : 2;
-    for (const r of [250, 220, 170]) { g.beginPath(); g.arc(256, 256, r, 0, 6.2832); g.stroke(); }
-    for (let i = 0; i < 14; i++) {
-      const a = i * 6.2832 / 14;
-      g.beginPath();
-      g.moveTo(256 + Math.cos(a) * 170, 256 + Math.sin(a) * 170);
-      g.lineTo(256 + Math.cos(a) * 220, 256 + Math.sin(a) * 220);
-      g.stroke();
-    }
-    g.beginPath();
-    for (let i = 0; i <= 7; i++) {
-      const a = 6.2832 * ((i * 3) % 7) / 7;
-      const x = 256 + Math.cos(a) * 165, y = 256 + Math.sin(a) * 165;
-      i ? g.lineTo(x, y) : g.moveTo(x, y);
-    }
-    g.stroke();
-    return c;
-  }
-  const topMat = new T.MeshStandardMaterial({
-    map: new T.CanvasTexture(platTex(false)),
-    emissiveMap: new T.CanvasTexture(platTex(true)),
-    emissive: 0x8a4dff, emissiveIntensity: 0.8, roughness: 0.9
-  });
-  const sideMat = new T.MeshStandardMaterial({ color: 0x1d1628, roughness: 1 });
-  const plat = new T.Mesh(new T.CylinderGeometry(2.0, 2.2, 0.35, 56), [sideMat, topMat, sideMat]);
-  plat.position.y = -0.175;
-  scene.add(plat);
-
-  function radial(rgb, a) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d');
-    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, `rgba(${rgb},${a})`);
-    gr.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 128, 128);
-    return new T.CanvasTexture(c);
-  }
-  const glowM = new T.Mesh(new T.PlaneGeometry(3.6, 3.6), new T.MeshBasicMaterial({
-    map: radial('150,85,255', 0.85), transparent: true, depthWrite: false, blending: T.AdditiveBlending
-  }));
-  glowM.rotation.x = -Math.PI / 2;
-  glowM.position.y = 0.01;
-  scene.add(glowM);
-  const shadowM = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({
-    map: radial('0,0,0', 0.9), transparent: true, depthWrite: false
-  }));
-  shadowM.rotation.x = -Math.PI / 2;
-  shadowM.position.y = 0.012;
-  scene.add(shadowM);
-
-  // Утаа (smoke) ба ид шидийн тоосонцор
+  // Утаа ба ид шидийн тоосонцор
   const smokeTex = radial('170,100,255', 0.6);
   const smoke = [];
   for (let i = 0; i < 10; i++) {
@@ -2493,15 +2183,15 @@ cam.lookAt(0, 0.6, 0);
       map: smokeTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.3
     }));
     s.scale.setScalar(1.6 + Math.random() * 1.2);
-    s.userData = { a: Math.random() * 6.2832, r: 1.1 + Math.random() * 0.9, y: Math.random() * 2.2, sp: 0.15 + Math.random() * 0.2 };
+    s.userData = { a: Math.random() * 6.2832, r: 1.3 + Math.random() * 0.9, y: Math.random() * 2.2, sp: 0.15 + Math.random() * 0.2 };
     scene.add(s);
     smoke.push(s);
   }
   const DN = 60, dArr = new Float32Array(DN * 3);
   for (let i = 0; i < DN; i++) {
-    dArr[i * 3] = (Math.random() - 0.5) * 4;
+    dArr[i * 3] = (Math.random() - 0.5) * 5;
     dArr[i * 3 + 1] = Math.random() * 2.4;
-    dArr[i * 3 + 2] = (Math.random() - 0.5) * 4;
+    dArr[i * 3 + 2] = (Math.random() - 0.5) * 5;
   }
   const dGeo = new T.BufferGeometry();
   dGeo.setAttribute('position', new T.BufferAttribute(dArr, 3));
@@ -2510,76 +2200,93 @@ cam.lookAt(0, 0.6, 0);
     transparent: true, depthWrite: false, blending: T.AdditiveBlending
   })));
 
-  // ---- Эргэлт ----
-  let busy = false, t0 = 0, rN = 1, th1 = 0, th2 = 0, ax1, ax2, qFrom, qMid, qTo, onDone = null;
+  // ---- Хоёр шооны төлөв ----
   const DUR_A = 1600, DUR_B = 750;
   const rndAxis = () => new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-  function pose(u) {
-    const e = 1 - Math.pow(1 - u, 3);
-    const r1 = new T.Quaternion().setFromAxisAngle(ax1, th1 * e);
-    const r2 = new T.Quaternion().setFromAxisAngle(ax2, th2 * e);
-    return new T.Quaternion().multiplyQuaternions(r1, r2).multiply(qFrom);
-  }
- function start(cb) {
-  // Товчлуур дарахад тоглоомын нүүдэл рүү дамжуулна
-  if (typeof cb !== 'function' && window.D14 && window.D14.onRequest) { window.D14.onRequest(); return; }
-  if (busy) return;
-  onDone = typeof cb === 'function' ? cb : null;
-    rN = fairD14();
-    qFrom = die.quaternion.clone();
-    ax1 = rndAxis();
-    ax2 = rndAxis();
-    th1 = 2 * Math.PI * (3 + 2 * Math.random());
-    th2 = 2 * Math.PI * (2 + 2 * Math.random()) * (Math.random() < 0.5 ? -1 : 1);
-    qMid = pose(1);
-    qTo = orient(FACE_OF[rN]);
-    busy = true;
-    btn.disabled = true;
-    numEl.textContent = '…';
-    t0 = performance.now();
-  }
-  cv.addEventListener('click', () => start());
-  btn.addEventListener('click', () => start());
-  window.D14 = { roll: start, onRequest: null };
-  cv.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); }
-  });
+  const dice = [
+    { obj: dieA, shadow: shadowA, busy: false, t0: 0, rN: 1, th1: 0, th2: 0, ax1: null, ax2: null, qFrom: null, qMid: null, qTo: null },
+    { obj: dieB, shadow: shadowB, busy: false, t0: 0, rN: 1, th1: 0, th2: 0, ax1: null, ax2: null, qFrom: null, qMid: null, qTo: null }
+  ];
+  let onDone = null;
+  const isBusy = () => dice.some(d => d.busy);
+  api.isBusy = isBusy;
 
-  let last = performance.now();
-  let lastW = 0;
+  function pose(d, u) {
+    const e = 1 - Math.pow(1 - u, 3);
+    const r1 = new T.Quaternion().setFromAxisAngle(d.ax1, d.th1 * e);
+    const r2 = new T.Quaternion().setFromAxisAngle(d.ax2, d.th2 * e);
+    return new T.Quaternion().multiplyQuaternions(r1, r2).multiply(d.qFrom);
+  }
+
+  function launch(d, n) {
+    d.rN = n;
+    d.qFrom = d.obj.quaternion.clone();
+    d.ax1 = rndAxis();
+    d.ax2 = rndAxis();
+    d.th1 = 2 * Math.PI * (3 + 2 * Math.random());
+    d.th2 = 2 * Math.PI * (2 + 2 * Math.random()) * (Math.random() < 0.5 ? -1 : 1);
+    d.qMid = pose(d, 1);
+    d.qTo = orient(FACE_OF[n]);
+    d.t0 = performance.now();
+    d.busy = true;
+  }
+
+  // Хоёр шоо хаах. Хоёулаа зогсмогц cb({a, b}) дуудагдана.
+  function roll(cb) {
+    if (isBusy()) return false;
+    const a = fairD14(), b = fairD14();
+    onDone = typeof cb === 'function' ? cb : null;
+    launch(dice[0], a);
+    launch(dice[1], b);
+    numEl.textContent = '…';
+    return true;
+  }
+  api.roll = roll;
+
+  let last = performance.now(), lastW = 0, lastH = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    // Тоглоомын дэлгэц харагдсаны дараа canvas-ийн зөв өргөнийг авна
-    if (cv.clientWidth && cv.clientWidth !== lastW) { lastW = cv.clientWidth; resize(); }
+    if (cv.clientWidth && (cv.clientWidth !== lastW || cv.clientHeight !== lastH)) {
+      lastW = cv.clientWidth; lastH = cv.clientHeight;
+      resize();
+    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    let hop = 0;
-    if (busy) {
-      const el = Math.max(0, now - t0);
-      if (el < DUR_A) {
-        const u = el / DUR_A;
-        die.quaternion.copy(pose(u));
-        hop = 0.9 * Math.abs(Math.sin(u * Math.PI * 2.2)) * (1 - u);
-      } else if (el < DUR_A + DUR_B) {
-        const v = (el - DUR_A) / DUR_B;
-        die.quaternion.copy(qMid).slerp(qTo, v * v * (3 - 2 * v));
-        hop = 0.1 * Math.abs(Math.sin(v * Math.PI * 2)) * (1 - v);
-      } else {
-        busy = false;
-        die.quaternion.copy(qTo);
-        btn.disabled = false;
-        show(rN);
-        const f = onDone; onDone = null;
-        if (f) f(rN);
+
+    const wasBusy = isBusy();
+    for (const d of dice) {
+      let hop = 0;
+      if (d.busy) {
+        const el = Math.max(0, now - d.t0);
+        if (el < DUR_A) {
+          const u = el / DUR_A;
+          d.obj.quaternion.copy(pose(d, u));
+          hop = 0.9 * Math.abs(Math.sin(u * Math.PI * 2.2)) * (1 - u);
+        } else if (el < DUR_A + DUR_B) {
+          const v = (el - DUR_A) / DUR_B;
+          d.obj.quaternion.copy(d.qMid).slerp(d.qTo, v * v * (3 - 2 * v));
+          hop = 0.1 * Math.abs(Math.sin(v * Math.PI * 2)) * (1 - v);
+        } else {
+          d.busy = false;
+          d.obj.quaternion.copy(d.qTo);
+        }
       }
+      d.obj.position.y = -lowY(d.obj.quaternion) + 0.03 + hop;
+      d.shadow.material.opacity = 0.85 * Math.max(0.2, 1 - hop * 2.5);
     }
-    die.position.y = -lowY(die.quaternion) + 0.03 + hop;
+
+    // Хоёр шоо бүрэн зогсохоор үр дүнг гаргана
+    if (wasBusy && !isBusy()) {
+      const res = { a: dice[0].rN, b: dice[1].rN };
+      showResult(res.a, res.b);
+      const f = onDone; onDone = null;
+      if (f) f(res);
+    }
 
     const p = 0.5 + 0.5 * Math.sin(now * 0.0025);
     faceMat.forEach(m => { m.emissiveIntensity = 0.7 + 0.45 * p; });
     glowL.intensity = 2.4 + 1.2 * p;
     glowM.material.opacity = 0.55 + 0.3 * p;
-    shadowM.material.opacity = 0.85 * Math.max(0.2, 1 - hop * 2.5);
     smoke.forEach(s => {
       const d = s.userData;
       d.a += dt * d.sp;
@@ -2597,15 +2304,37 @@ cam.lookAt(0, 0.6, 0);
     dGeo.attributes.position.needsUpdate = true;
     renderer.render(scene, cam);
   }
-  die.quaternion.copy(orient(0));
   requestAnimationFrame(frame);
 })();
 </script>
-<script>
-(function () {
-  const cv = document.getElementById('d14Stage');
-  if (!window.D14 || !cv) return;
 
+<script>
+// ===== Дэлгэцийн загвар ба шооны товчлуур =====
+(function () {
+  // ---- Загвар: Авто / Компьютер / Утас ----
+  const NAMES = { auto: 'Авто', pc: 'Компьютер', phone: 'Утас' };
+  const ORDER = ['auto', 'pc', 'phone'];
+  const phoneQ = window.matchMedia('(max-width: 800px)');
+  let pref = 'auto';
+  try { pref = localStorage.getItem('sz_layout') || 'auto'; } catch (e) {}
+  if (!NAMES[pref]) pref = 'auto';
+
+  function applyLayout() {
+    const phone = pref === 'phone' || (pref === 'auto' && phoneQ.matches);
+    document.body.classList.toggle('mode-phone', phone);
+    document.body.classList.toggle('mode-pc', !phone);
+    $('layoutBtn').textContent = 'Загвар: ' + NAMES[pref];
+  }
+  $('layoutBtn').onclick = () => {
+    pref = ORDER[(ORDER.indexOf(pref) + 1) % ORDER.length];
+    try { localStorage.setItem('sz_layout', pref); } catch (e) {}
+    applyLayout();
+  };
+  phoneQ.addEventListener('change', applyLayout);
+  applyLayout();
+
+  // ---- Шоо хаях (хоёр шоо) ----
+  const cv = $('d14Stage'), btn = $('rollBtn');
   let lockId = null, lockT = 0;
 
   function reason() {
@@ -2617,9 +2346,8 @@ cam.lookAt(0, 0.6, 0);
   }
 
   function canThrow() {
-    if (window.D14.isBusy()) return false;
     if (lockId !== null) {
-      // Сервер шинэ rollId илгээтэл (эсвэл 4 секунд) давхар шоо хаяхгүй
+      // Сервер шинэ rollId илгээх хүртэл (эсвэл 4 секунд) давхар шоо хаяхгүй
       if ((G.rollId || 0) === lockId && Date.now() - lockT < 4000) return false;
       lockId = null;
     }
@@ -2627,19 +2355,26 @@ cam.lookAt(0, 0.6, 0);
   }
 
   function throwNow() {
-    if (window.D14.isBusy()) return;
+    if (!window.D14 || window.D14.isBusy()) return;
     if (!canThrow()) { $('message').textContent = reason(); return; }
     lockId = G.rollId || 0;
     lockT = Date.now();
-    window.D14.throwDie(n => dispatch(rollP, [n]));
+    btn.disabled = true;
+    const started = window.D14.roll(({ a, b }) => {
+      btn.disabled = false;
+      dispatch(rollP, [a, b]);
+    });
+    if (!started) btn.disabled = false;
   }
 
-  $('rollBtn').onclick = throwNow;
+  btn.onclick = throwNow;
   cv.addEventListener('click', throwNow);
   cv.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); throwNow(); }
   });
 })();
 </script>
+</body>
+</html>
 </body>
 </html>
